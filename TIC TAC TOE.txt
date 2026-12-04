@@ -1,0 +1,193 @@
+
+#include <iostream>
+#include <limits>
+using namespace std;
+
+class TicTacToe {
+private:
+    char board[3][3];
+    char currentPlayer;
+
+public:
+    // Constructor
+    TicTacToe() {
+        currentPlayer = 'X';
+        resetBoard();
+    }
+
+    // Initialize the board
+    void resetBoard() {
+        char value = '1';
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                board[i][j] = value++;
+            }
+        }
+    }
+
+    // Display the game board
+    void displayBoard() {
+        cout << "\n";
+        cout << "       TIC TAC TOE\n\n";
+
+        for (int i = 0; i < 3; i++) {
+            cout << "       ";
+
+            for (int j = 0; j < 3; j++) {
+                cout << " " << board[i][j] << " ";
+
+                if (j < 2)
+                    cout << "|";
+            }
+
+            cout << "\n";
+
+            if (i < 2)
+                cout << "       ---+---+---\n";
+        }
+
+        cout << "\n";
+    }
+
+    // Check whether the selected position is valid
+    bool isValidMove(int row, int col) {
+        return row >= 0 && row < 3 &&
+               col >= 0 && col < 3 &&
+               board[row][col] != 'X' &&
+               board[row][col] != 'O';
+    }
+
+    // Get player input
+    void makeMove() {
+        int row, col;
+
+        while (true) {
+            cout << "Player " << currentPlayer;
+            cout << ", enter row and column (1-3): ";
+
+            if (!(cin >> row >> col)) {
+                cout << "Invalid input! Enter numbers only.\n";
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                continue;
+            }
+
+            row--;
+            col--;
+
+            if (isValidMove(row, col)) {
+                board[row][col] = currentPlayer;
+                break;
+            }
+
+            cout << "Invalid position! Try again.\n";
+        }
+    }
+
+    // Check winning conditions
+    bool checkWinner() {
+        // Check rows and columns
+        for (int i = 0; i < 3; i++) {
+            if (board[i][0] == currentPlayer &&
+                board[i][1] == currentPlayer &&
+                board[i][2] == currentPlayer)
+                return true;
+
+            if (board[0][i] == currentPlayer &&
+                board[1][i] == currentPlayer &&
+                board[2][i] == currentPlayer)
+                return true;
+        }
+
+        // Check diagonals
+        if (board[0][0] == currentPlayer &&
+            board[1][1] == currentPlayer &&
+            board[2][2] == currentPlayer)
+            return true;
+
+        if (board[0][2] == currentPlayer &&
+            board[1][1] == currentPlayer &&
+            board[2][0] == currentPlayer)
+            return true;
+
+        return false;
+    }
+
+    // Check whether the board is full
+    bool isDraw() {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (board[i][j] != 'X' &&
+                    board[i][j] != 'O')
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Switch between players
+    void switchPlayer() {
+        currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+    }
+
+    // Start the game
+    void playGame() {
+        resetBoard();
+        currentPlayer = 'X';
+
+        cout << "\nWelcome to Tic Tac Toe!\n";
+        cout << "Player 1: X\n";
+        cout << "Player 2: O\n";
+
+        while (true) {
+            displayBoard();
+            makeMove();
+
+            if (checkWinner()) {
+                displayBoard();
+                cout << "Congratulations! Player "
+                     << currentPlayer << " wins!\n";
+                break;
+            }
+
+            if (isDraw()) {
+                displayBoard();
+                cout << "The game is a draw!\n";
+                break;
+            }
+
+            switchPlayer();
+        }
+    }
+};
+
+// Main function
+int main() {
+    TicTacToe game;
+    char choice;
+
+    cout << "================================\n";
+    cout << "       TIC TAC TOE GAME\n";
+    cout << "================================\n";
+
+    do {
+        game.playGame();
+
+        cout << "\nDo you want to play again? (Y/N): ";
+        cin >> choice;
+
+        while (choice != 'Y' && choice != 'y' &&
+               choice != 'N' && choice != 'n') {
+            cout << "Please enter Y or N: ";
+            cin >> choice;
+        }
+
+    } while (choice == 'Y' || choice == 'y');
+
+    cout << "\nThank you for playing!\n";
+    cout << "Game Over!\n";
+
+    return 0;
+}
